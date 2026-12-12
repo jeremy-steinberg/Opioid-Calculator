@@ -1,120 +1,188 @@
-// Updated conversion ratios based on the new table
-const conversionFactors = {
-  codeine: 0.15,
-  fentanyl: 2.4, // for transdermal patches in mcg/hr
-  hydrocodone: 1.0,
-  hydromorphone: 5.0,
-  methadone: 4.7,
-  morphine: 1.0,
-  oxycodone: 1.5,
-  oxymorphone: 3.0,
-  tapentadol: 0.4,
-  tramadol: 0.2
+const medicines = {
+  morphine: { name: 'Morphine', factor: 1 },
+  buprenorphine: { name: 'Buprenorphine transdermal patch (Norspan)', factor: 2, patch: true },
+  codeine: { name: 'Codeine', factor: 0.15 },
+  dihydrocodeine: { name: 'Dihydrocodeine modified-release (DHC Continus)', factor: 0.1 },
+  fentanyl: { name: 'Fentanyl transdermal patch', factor: 2.4, patch: true },
+  methadone: { name: 'Methadone', factor: 4.7 },
+  oxycodone: { name: 'Oxycodone', factor: 1.5 },
+  tapentadol: { name: 'Tapentadol (oral)', factor: 0.4 },
+  tramadol: { name: 'Tramadol', factor: 0.2 }
 };
 
-function calculateMME(dose, opioid) {
-  // Convert the input dose to MME (Morphine Milligram Equivalent)
-  const mme = dose * conversionFactors[opioid];
-  return mme;
+function unit(medicine) {
+  return medicine.patch ? 'micrograms/hour' : 'mg/day';
 }
 
-function convertOpioid(fromDose, fromOpioid, toOpioid) {
-  // First, convert the dose from the original opioid to MME
-  const fromMME = calculateMME(fromDose, fromOpioid);
-  
-  // Then, convert from MME to the target opioid dose
-  // This is done by dividing by the target opioid's conversion factor
-  const toDose = fromMME / conversionFactors[toOpioid];
-  
-  return toDose;
+function doseLabel(medicine) {
+  return medicine.patch ? 'Total patch delivery rate (micrograms/hour)' : 'Total oral dose in 24 hours (mg/day)';
 }
 
-document.addEventListener('DOMContentLoaded', function() {
-  const modeSelection = document.getElementById('modeSelection');
-  const singleOpioidSection = document.getElementById('singleOpioid');
-  const multipleOpioidsSection = document.getElementById('multipleOpioids');
-  const opioidContainer = document.getElementById('opioidInputs');
-  const resultElement = document.getElementById('singleResult');
-  const totalMMEResultElement = document.getElementById('totalMME');
-
-  // Hide or show the remove button based on the number of opioid inputs
-  function updateRemoveButtonsVisibility() {
-    const removeButtons = document.getElementsByClassName('removeOpioid');
-    if (removeButtons.length === 1) {
-      removeButtons[0].style.display = 'none';
-    } else {
-      Array.from(removeButtons).forEach(button => button.style.display = 'inline');
-    }
+function populate(select, initial) {
+  for (const [id, medicine] of Object.entries(medicines)) {
+    select.add(new Option(medicine.name, id));
   }
+  select.value = initial;
+}
 
-  // Toggle calculator mode based on dropdown selection
-  modeSelection.addEventListener('change', function() {
-    if (this.value === 'single') {
-      singleOpioidSection.classList.remove('hidden');
-      multipleOpioidsSection.classList.add('hidden');
-    } else {
-      singleOpioidSection.classList.add('hidden');
-      multipleOpioidsSection.classList.remove('hidden');
-    }
+const byId = id => document.getElementById(id);
+const from = byId('fromOpioid');
+const to = byId('toOpioid');
+const fromDose = byId('fromDose');
+const singleResult = byId('singleResult');
+const rows = byId('opioidInputs');
+const totalResult = byId('totalMME');
+
+function bindDose(select, input, label, result) {
+  label.textContent = doseLabel(medicines[select.value]);
+  select.addEventListener('change', () => {
+    input.value = '';
+    label.textContent = doseLabel(medicines[select.value]);
+    result.textContent = '';
   });
+  input.addEventListener('input', () => { result.textContent = ''; });
+}
 
-  // Event listener for single opioid calculation
-  document.getElementById('calculateSingle').addEventListener('click', function() {
-    const fromDose = parseFloat(document.getElementById('fromDose').value);
-    const fromOpioid = document.getElementById('fromOpioid').value;
-    const toOpioid = document.getElementById('toOpioid').value;
-    
-    if (isNaN(fromDose)) {
-      resultElement.textContent = "Please enter a valid dose.";
-      return;
-    }
-    if (fromOpioid === toOpioid) {
-      resultElement.textContent = "Please select two different opioids for conversion.";
-      return;
-    }
-    const convertedDose = convertOpioid(fromDose, fromOpioid, toOpioid);
-    resultElement.textContent = `The equivalent dose of ${toOpioid} is ${convertedDose.toFixed(2)} mg.`;
-  });
+populate(from, 'morphine');
+populate(to, 'morphine');
+bindDose(from, fromDose, byId('fromDoseLabel'), singleResult);
+to.addEventListener('change', () => { singleResult.replaceChildren(); });
 
-  // Event listener for adding an opioid
-  document.getElementById('addOpioid').addEventListener('click', function() {
-    const newOpioidInput = opioidContainer.firstElementChild.cloneNode(true);
-    newOpioidInput.querySelector('.opioidDose').value = ''; // Reset the dose input
-    const removeButton = newOpioidInput.querySelector('.removeOpioid');
-    removeButton.style.display = 'inline'; // Show the remove button for the new input
-    removeButton.addEventListener('click', function() {
-      this.parentElement.remove();
-      updateRemoveButtonsVisibility();
-    });
-    opioidContainer.appendChild(newOpioidInput);
-    updateRemoveButtonsVisibility();
-  });
-
-  // Event listener for calculating total MME
-  document.getElementById('calculateMultiple').addEventListener('click', function() {
-    let totalMME = 0;
-    const opioidInputs = document.getElementsByClassName('opioidInput');
-    Array.from(opioidInputs).forEach(input => {
-      const opioidType = input.getElementsByClassName('opioidType')[0].value;
-      const dose = parseFloat(input.getElementsByClassName('opioidDose')[0].value);
-      
-      if (!isNaN(dose)) {
-        totalMME += calculateMME(dose, opioidType);
-      }
-    });
-
-    totalMMEResultElement.textContent = `The total Morphine Milligram Equivalent (MME) is: ${totalMME.toFixed(2)}`;
-  });
-
-  // Set the first remove button to hide and bind its event
-  const firstRemoveButton = opioidContainer.querySelector('.removeOpioid');
-  firstRemoveButton.style.display = 'none';
-  firstRemoveButton.addEventListener('click', function() {
-    this.parentElement.remove();
-    updateRemoveButtonsVisibility();
-  });
-
-  // Update the visibility of remove buttons on initial load
-  updateRemoveButtonsVisibility();
+byId('modeSelection').addEventListener('change', event => {
+  const single = event.target.value === 'single';
+  byId('singleOpioid').classList.toggle('hidden', !single);
+  byId('multipleOpioids').classList.toggle('hidden', single);
 });
 
+const format = new Intl.NumberFormat('en-NZ', { maximumSignificantDigits: 3 });
+const validDose = value => Number.isFinite(value) && value > 0;
+
+const reduction = byId('reduction');
+const customReduction = byId('customReduction');
+const modeInputs = document.querySelectorAll('input[name="crossToleranceMode"]');
+// The options sit below the Calculate button, so changing them refreshes a result already shown.
+const refreshSingle = () => {
+  if (singleResult.childElementCount) byId('calculateSingle').click();
+};
+
+const crossToleranceMode = () => document.querySelector('input[name="crossToleranceMode"]:checked').value;
+
+function updateCrossTolerance() {
+  byId('reductionOptions').classList.toggle('hidden', crossToleranceMode() !== 'reduce');
+  byId('customReductionLabel').classList.toggle('hidden', reduction.value !== 'custom');
+  refreshSingle();
+}
+
+for (const input of modeInputs) input.addEventListener('change', updateCrossTolerance);
+reduction.addEventListener('change', updateCrossTolerance);
+customReduction.addEventListener('input', refreshSingle);
+
+// Returns the reduction as a percentage, or null when the custom value is invalid.
+function reductionPercent() {
+  if (reduction.value !== 'custom') return Number(reduction.value);
+  const value = customReduction.valueAsNumber;
+  return Number.isFinite(value) && value >= 0 && value <= 90 ? value : null;
+}
+
+function showSingle(...lines) {
+  singleResult.replaceChildren(...lines.map(([text, className]) => {
+    const p = document.createElement('p');
+    p.textContent = text;
+    if (className) p.className = className;
+    return p;
+  }));
+}
+
+byId('calculateSingle').addEventListener('click', () => {
+  const dose = fromDose.valueAsNumber;
+  if (!validDose(dose)) {
+    showSingle(['Enter a dose greater than zero.']);
+    return;
+  }
+  if (from.value === to.value) {
+    showSingle(['Select two different opioids to compare.']);
+    return;
+  }
+  const target = medicines[to.value];
+  const estimate = dose * medicines[from.value].factor / target.factor;
+  if (!validDose(estimate)) {
+    showSingle(['Dose outside the calculable range.']);
+    return;
+  }
+  const equivalent = `${target.name}, ${format.format(estimate)} ${unit(target)}`;
+
+  if (crossToleranceMode() === 'none') {
+    showSingle(
+      [`Approximate equianalgesic equivalent: ${equivalent}.`],
+      ['No allowance has been made for incomplete cross-tolerance. When switching opioids, the starting dose is usually 25–50% lower than this.', 'note']
+    );
+    return;
+  }
+
+  if (to.value === 'methadone') {
+    showSingle(
+      [`Approximate equianalgesic equivalent: ${equivalent}.`],
+      ['No reduced starting dose is calculated for methadone. Its conversion ratio is nonlinear and rises with the morphine-equivalent dose, so a fixed percentage reduction does not apply (reductions of up to 90% have been cited). Seek specialist advice.', 'warning']
+    );
+    return;
+  }
+
+  const percent = reductionPercent();
+  if (percent === null) {
+    showSingle(['Enter a reduction between 0 and 90%.']);
+    customReduction.focus();
+    return;
+  }
+  const reduced = estimate * (1 - percent / 100);
+  const lines = [
+    [`Suggested starting dose after a ${format.format(percent)}% reduction for incomplete cross-tolerance: ${target.name}, ${format.format(reduced)} ${unit(target)}.`],
+    [`Equianalgesic equivalent before reduction: ${format.format(estimate)} ${unit(target)}.`, 'note']
+  ];
+  if (target.patch) {
+    lines.push(['Round to an available patch strength; with a patch, also allow for the delay before it reaches steady state.', 'note']);
+  }
+  if (from.value === 'methadone') {
+    lines.push(['Converting from methadone is unpredictable because of its long, variable half-life and nonlinear potency. Seek specialist advice.', 'warning']);
+  }
+  lines.push(['Provide breakthrough analgesia, monitor closely and titrate frequently after the switch.', 'note']);
+  showSingle(...lines);
+});
+
+function updateRows() {
+  for (const button of rows.querySelectorAll('.removeOpioid')) {
+    button.classList.toggle('hidden', rows.children.length === 1);
+  }
+  totalResult.textContent = '';
+}
+
+function addRow() {
+  const row = byId('opioidRow').content.firstElementChild.cloneNode(true);
+  const select = row.querySelector('.opioidType');
+  populate(select, 'codeine');
+  bindDose(select, row.querySelector('.opioidDose'), row.querySelector('.doseLabel'), totalResult);
+  row.querySelector('.removeOpioid').addEventListener('click', () => {
+    row.remove();
+    updateRows();
+  });
+  rows.append(row);
+  updateRows();
+}
+
+byId('addOpioid').addEventListener('click', addRow);
+addRow();
+
+byId('calculateMultiple').addEventListener('click', () => {
+  let total = 0;
+  for (const row of rows.children) {
+    const input = row.querySelector('.opioidDose');
+    if (!validDose(input.valueAsNumber)) {
+      totalResult.textContent = 'Enter a dose greater than zero for every opioid or remove the unused row.';
+      input.focus();
+      return;
+    }
+    total += input.valueAsNumber * medicines[row.querySelector('.opioidType').value].factor;
+  }
+  totalResult.textContent = validDose(total)
+    ? `Estimated total: ${format.format(total)} mg oral morphine equivalent/day.`
+    : 'Total outside the calculable range.';
+});

@@ -1,75 +1,86 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-NZ">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Opioid Conversion Calculator</title>
-<link rel="stylesheet" href="styles.css">
-<script src="script.js"></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Opioid Conversion Calculator</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="script.js" defer></script>
 </head>
 <body>
-<div class="calculatorWrapper">
-<h1>Opioid Conversion Calculator</h1>
-<div class="modeSelection">
-    <!-- Mode Selection -->
-	<label for="modeSelection">Mode Selection:</label>
-	<select id="modeSelection">
-	    <option value="single">Single Opioid Conversion</option>
-	    <option value="multiple">Multiple Opioids MME Calculator</option>
-	</select>
-	</div>
-    <!-- Single Opioid Conversion Section -->
-    <div class="calculator" id="singleOpioid">
-        <label for="fromOpioid">Convert from:</label>
-        <select id="fromOpioid">
-            <option value="morphine">Morphine</option>
-            <option value="codeine">Codeine</option>
-            <option value="fentanyl">Fentanyl transdermal (in mcg/hr)</option>
-            <option value="methadone">Methadone</option>
-            <option value="oxycodone">Oxycodone</option>
-            <option value="tramadol">Tramadol</option>
-        </select>
-
-        <label for="fromDose">Current Dose (mg or mcg/hr):</label>
-        <input type="number" id="fromDose" required>
-
-        <label for="toOpioid">Convert to:</label>
-        <select id="toOpioid">
-            <option value="morphine">Morphine</option>
-            <option value="codeine">Codeine</option>
-            <option value="fentanyl">Fentanyl transdermal (in mcg/hr)</option>
-            <option value="methadone">Methadone</option>
-            <option value="oxycodone">Oxycodone</option>
-            <option value="tramadol">Tramadol</option>
-        </select>
-
-        <button id="calculateSingle">Calculate</button>
-        <div id="singleResult"></div>
+<main class="calculatorWrapper">
+  <h1>Opioid conversion calculator</h1>
+  <p>Compare approximate daily opioid exposure, with or without a reduction for incomplete cross-tolerance when switching opioids. The result is a starting point for clinical judgement, not a prescription.</p>
+  <label for="modeSelection">Calculator mode</label>
+  <select id="modeSelection">
+    <option value="single">Single opioid comparison</option>
+    <option value="multiple">Multiple opioids — total daily MME</option>
+  </select>
+  <section class="calculator" id="singleOpioid">
+    <div class="comparison">
+      <label>Compare from<select id="fromOpioid"></select></label>
+      <label><span id="fromDoseLabel"></span><input type="number" min="0" step="any" id="fromDose" required></label>
+      <label>Compare with<select id="toOpioid"></select></label>
+      <button id="calculateSingle">Calculate</button>
     </div>
-
-    <!-- Multiple Opioids Conversion Section -->
-    <div class="calculator hidden" id="multipleOpioids">
-        <div id="opioidInputs">
-            <!-- Opioid input template -->
-            <div class="opioidInput">
-                <label>Opioid:</label>
-                <select class="opioidType">
-                    <option value="codeine">Codeine</option>
-                    <option value="fentanyl">Fentanyl transdermal (mcg/hr)</option>
-                    <option value="methadone">Methadone</option>
-                    <option value="morphine">Morphine</option>
-                    <option value="oxycodone">Oxycodone</option>
-                    <option value="tramadol">Tramadol</option>
-                </select>
-                <label>Dose:</label>
-                <input type="number" class="opioidDose" placeholder="Enter daily dose">
-		<button class="removeOpioid">Remove</button> <!-- Remove button added -->
-            </div>
+    <fieldset class="crossTolerance">
+      <legend>Cross-tolerance</legend>
+      <label class="choice"><input type="radio" name="crossToleranceMode" value="none" checked> Without cross-tolerance adjustment (equianalgesic estimate only)</label>
+      <label class="choice"><input type="radio" name="crossToleranceMode" value="reduce"> With reduction for incomplete cross-tolerance (starting dose when switching)</label>
+      <div id="reductionOptions" class="hidden">
+        <div class="reductionInputs">
+          <label>Dose reduction
+            <select id="reduction">
+              <option value="25">25% (usual minimum)</option>
+              <option value="30">30%</option>
+              <option value="50">50% (more conservative)</option>
+              <option value="custom">Other</option>
+            </select>
+          </label>
+          <label id="customReductionLabel" class="hidden">Reduction (%)<input type="number" min="0" max="90" step="any" id="customReduction"></label>
         </div>
-        <button id="addOpioid">Add Another Opioid</button>
-        <button id="calculateMultiple">Calculate Total MME</button>
-        <div id="totalMME"></div>
+        <details class="guidance">
+          <summary>Choosing the reduction</summary>
+          <p>Tolerance to one opioid does not fully carry over to another, so the new opioid is usually started below the calculated equianalgesic dose. The usual reduction is 25–50%; some sources cite 25–30% or about 30%.</p>
+          <p><strong>Consider a larger reduction (about 50%)</strong> with older age, renal or hepatic impairment, baseline sedation or delirium, recent rapid dose escalation, or when switching because of adverse effects or a change of route rather than uncontrolled pain. A 50% reduction has been suggested for opioid-induced neurotoxicity.</p>
+          <p><strong>A smaller reduction may suit</strong> severe uncontrolled pain in a patient at steady state, without baseline sedation, who can be monitored closely (for example as an inpatient). One source suggests no reduction may be needed for uncontrolled pain.</p>
+          <p><strong>Methadone:</strong> a fixed percentage reduction does not apply. The conversion ratio is nonlinear and rises with the morphine-equivalent dose; reductions of up to 90% have been cited. Seek specialist advice.</p>
+          <p>Whatever the reduction, provide breakthrough analgesia, monitor closely and titrate frequently after the switch.</p>
+        </details>
+      </div>
+    </fieldset>
+    <div id="singleResult" role="status"></div>
+  </section>
+  <section class="calculator hidden" id="multipleOpioids">
+    <div id="opioidInputs"></div>
+    <template id="opioidRow">
+      <div class="opioidInput">
+        <label>Opioid<select class="opioidType"></select></label>
+        <label><span class="doseLabel"></span><input type="number" min="0" step="any" class="opioidDose" required></label>
+        <button class="removeOpioid">Remove</button>
+      </div>
+    </template>
+    <div class="actions">
+      <button id="addOpioid">Add another opioid</button>
+      <button id="calculateMultiple">Calculate total MME</button>
     </div>
-</div>
+    <p id="totalMME" role="status"></p>
+  </section>
+  <details>
+    <summary>Conversion factors and sources</summary>
+    <p>For oral opioids, multiply the total mg taken in 24 hours by the factor to estimate mg of oral morphine equivalent per day. Oral dihydrocodeine uses 0.1 (<a href="https://www.sps.nhs.uk/articles/estimating-dose-equivalence-from-oral-morphine-to-other-opioids/">NHS Specialist Pharmacy Service</a>). Oral tapentadol uses 0.4 (<a href="https://www.cdc.gov/mmwr/volumes/71/rr/rr7103a1.htm">CDC, 2022</a>).</p>
+    <p>For Norspan, multiply the patch delivery rate in micrograms/hour by 2. The <a href="https://www.hospicewaikato.org.nz/file/aotearoa-specialist-adult-palliative-care-guidelines-2023?open=true">Aotearoa Specialist Adult Palliative Care Guidelines</a> estimate that a 5 micrograms/hour patch corresponds to about 10 mg of oral morphine in 24 hours. This factor applies only to transdermal buprenorphine.</p>
+    <p>Equianalgesic tables rest on limited data and vary between sources. Incomplete cross-tolerance is widely accepted clinically, but its frequency and size are poorly quantified; the evidence for opioid rotation is mostly uncontrolled studies, audits and case reports. Sources for the cross-tolerance guidance:</p>
+    <ul>
+      <li>Swan A, Bruera E. <a href="https://onlinelibrary.wiley.com/doi/10.1002/9781119701170.ch38">Cancer pain management</a>, chapter 38.</li>
+      <li>Martyn JAJ, Mao J, Bittner EA. <a href="https://doi.org/10.1056/NEJMra1800222">Opioid tolerance in critical illness</a>. N Engl J Med. 2019;380(4):365–78.</li>
+      <li>Paice JA, et al. <a href="https://doi.org/10.1200/JCO.22.02198">Use of opioids for adults with pain from cancer or cancer treatment: ASCO guideline</a>. J Clin Oncol. 2023;41(4):914–30.</li>
+      <li>Berninger L, Tapper C. <a href="https://doi.org/10.1089/jpm.2022.0090">Opioid rotation: considerations, controversy, and clinical practice #440</a>. J Palliat Med. 2022;25(6):998–9.</li>
+      <li>Chou R, et al. <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4043401/">Clinical guidelines for the use of chronic opioid therapy in chronic noncancer pain</a>. J Pain. 2009;10(2):113–30.</li>
+      <li>Reuben DB, et al. <a href="https://doi.org/10.7326/M14-2775">NIH Pathways to Prevention workshop: the role of opioids in the treatment of chronic pain</a>. Ann Intern Med. 2015;162(4):295–300.</li>
+      <li>VA/DoD. <a href="https://www.healthquality.va.gov/guidelines/Pain/cot/VADODOpioidsCPG.pdf">Use of opioids in the management of chronic pain</a> (2022).</li>
+    </ul>
+  </details>
+</main>
 </body>
 </html>
