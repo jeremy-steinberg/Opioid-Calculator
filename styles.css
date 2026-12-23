@@ -1,50 +1,58 @@
-* { box-sizing: border-box; }
-.joao-inline-tool main {
+/* Everything is limited to .opioid-root so it can't change the rest of the page. */
+.opioid-root, .opioid-root * { box-sizing: border-box; }
+/* The card shows on the main page only, not on the embed page. */
+.joao-inline-tool .opioid-root {
     max-width: 880px;
-    margin: auto;
+    margin: 0 auto;
     padding: clamp(18px, 4vw, 42px);
     border: 1px solid #cfddda;
     border-top: 4px solid #17675d;
     border-radius: 8px;
     background: white;
 }
-.comparison { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .7fr) minmax(0, 1fr) auto; gap: 12px; align-items: end; }
-label { font-weight: 600; }
-input, select, button { font: inherit; min-height: 44px; border-radius: 5px; }
-input, select { display: block; width: 100%; margin-top: .3rem; padding: .5rem; border: 1px solid #809591; background: white; color: inherit; }
-button { padding: .5rem 1.2rem; border: 0; background: #17675d; color: white; cursor: pointer; }
-button:hover { background: #105248; }
-:focus-visible { outline: 3px solid #2469a6; outline-offset: 2px; }
-[role="status"]:not(:empty) { padding: 1rem; background: #e9f4ee; border-left: 3px solid #17675d; font-weight: 600; }
-#modeSelection { max-width: 28rem; margin-bottom: 1.4rem; }
-.opioidInput {
+.opioid-root .opioid-title { margin: 0 0 1rem; font-size: 1.75rem; line-height: 1.25; }
+.opioid-root p { margin: 0 0 1.2rem; }
+.opioid-root .comparison { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .7fr) minmax(0, 1fr) auto; gap: 12px; align-items: end; }
+.opioid-root label { font-weight: 600; }
+.opioid-root :is(input, select, button) { height: 46px; margin: 0; border-radius: 5px; font: inherit; }
+.opioid-root :is(input, select) { display: block; width: 100%; margin-top: .3rem; padding: .5rem; border: 1px solid #809591; background-color: white; color: inherit; }
+.opioid-root button { padding: .5rem 1.2rem; border: 0; background: #17675d; color: white; cursor: pointer; }
+.opioid-root button:hover { background: #105248; }
+.opioid-root :focus-visible { outline: 3px solid #2469a6; outline-offset: 2px; }
+.opioid-root [role="status"]:empty { display: none; }
+.opioid-root [role="status"]:not(:empty) { margin: 1.2rem 0; padding: 1rem; border-left: 3px solid #17675d; background: #e9f4ee; font-weight: 600; overflow-wrap: anywhere; }
+.opioid-root #modeSelection { max-width: 28rem; margin-bottom: 1.4rem; }
+.opioid-root .opioidInput {
     display: grid;
     grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto;
     gap: 12px;
     align-items: end;
 }
-.opioidInput + .opioidInput { margin-top: 1rem; }
-.actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 1rem; }
-#addOpioid, .removeOpioid { color: #155e57; border: 1px solid #809591; background: white; }
-#addOpioid:hover, .removeOpioid:hover { background: #edf3f1; }
-details { margin-top: 1.3rem; padding-top: 1rem; border-top: 1px solid #d8e2df; color: #4c6060; font-size: .9rem; }
-summary { cursor: pointer; font-weight: 600; color: #173f3c; }
-a { color: #155e57; }
-.crossTolerance { margin: 1.2rem 0; padding: 1rem; border: 1px solid #cfddda; border-radius: 6px; }
-.crossTolerance legend { padding: 0 .4rem; font-weight: 600; }
-.crossTolerance .choice { display: flex; gap: .6rem; align-items: flex-start; font-weight: 400; padding: .35rem 0; cursor: pointer; }
-.crossTolerance .choice input { display: inline-block; width: 1.15rem; min-height: 0; height: 1.15rem; margin: .2rem 0 0; flex: none; accent-color: #17675d; }
-.reductionInputs { display: grid; grid-template-columns: minmax(0, 16rem) minmax(0, 10rem); gap: 12px; margin-top: .8rem; }
-.crossTolerance .guidance { margin-top: 1rem; padding-top: .8rem; }
-#singleResult p { margin: 0; }
-#singleResult p + p { margin-top: .6rem; }
-#singleResult .note { font-weight: 400; }
-#singleResult .warning { font-weight: 600; color: #8a3b12; }
-.hidden { display: none; }
+.opioid-root .opioidInput + .opioidInput { margin-top: 1rem; }
+.opioid-root .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 1rem; }
+.opioid-root :is(#addOpioid, .removeOpioid) { border: 1px solid #809591; background: white; color: #155e57; }
+.opioid-root :is(#addOpioid, .removeOpioid):hover { background: #edf3f1; }
+.opioid-root details { margin-top: 1.3rem; padding-top: 1rem; border-top: 1px solid #d8e2df; color: #4c6060; font-size: .9rem; }
+.opioid-root details > :is(p, ul) { margin: 1rem 0 0; }
+.opioid-root details ul { padding-left: 1.4rem; list-style: disc; }
+.opioid-root summary { color: #173f3c; font-weight: 600; cursor: pointer; }
+.opioid-root a { color: #155e57; }
+.opioid-root .opioid-version { margin: 1.3rem 0 0; color: #4c6060; font-size: .9rem; }
+.opioid-root .crossTolerance { min-width: 0; margin: 1.2rem 0; padding: 1rem; border: 1px solid #cfddda; border-radius: 6px; }
+.opioid-root .crossTolerance legend { padding: 0 .4rem; font-weight: 600; }
+.opioid-root .crossTolerance .choice { display: flex; gap: .6rem; align-items: flex-start; padding: .35rem 0; font-weight: 400; cursor: pointer; }
+.opioid-root .crossTolerance .choice input { display: inline-block; flex: none; width: 1.15rem; height: 1.15rem; margin: .2rem 0 0; padding: 0; accent-color: #17675d; }
+.opioid-root .reductionInputs { display: grid; grid-template-columns: minmax(0, 16rem) minmax(0, 10rem); gap: 12px; margin-top: .8rem; }
+.opioid-root .crossTolerance .guidance { margin-top: 1rem; padding-top: .8rem; }
+.opioid-root #singleResult p { margin: 0; padding: 0; }
+.opioid-root #singleResult p + p { margin-top: .6rem; }
+.opioid-root #singleResult .note { font-weight: 400; }
+.opioid-root #singleResult .warning { color: #8a3b12; font-weight: 600; }
+.opioid-root .hidden { display: none !important; }
 @media (max-width: 730px) {
-    .comparison { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .opioid-root .comparison { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 480px) {
-    .comparison, .opioidInput, .actions, .reductionInputs { display: grid; grid-template-columns: minmax(0, 1fr); }
-    .opioidInput + .opioidInput { border-top: 1px solid #d8e2df; padding-top: 1rem; }
+    .opioid-root :is(.comparison, .opioidInput, .actions, .reductionInputs) { display: grid; grid-template-columns: minmax(0, 1fr); }
+    .opioid-root .opioidInput + .opioidInput { padding-top: 1rem; border-top: 1px solid #d8e2df; }
 }

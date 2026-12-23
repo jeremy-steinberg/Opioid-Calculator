@@ -1,3 +1,4 @@
+(() => {
 const medicines = {
   morphine: { name: 'Morphine', factor: 1 },
   buprenorphine: { name: 'Buprenorphine transdermal patch (Norspan)', factor: 2, patch: true },
@@ -186,3 +187,11 @@ byId('calculateMultiple').addEventListener('click', () => {
     ? `Estimated total: ${format.format(total)} mg oral morphine equivalent/day.`
     : 'Total outside the calculable range.';
 });
+
+// Enter in a dose box calculates, as it does in the steroid calculator.
+document.querySelector('.opioid-root').addEventListener('keydown', event => {
+  if (event.key !== 'Enter' || !event.target.matches('input[type="number"]')) return;
+  event.preventDefault();
+  byId(byId('multipleOpioids').contains(event.target) ? 'calculateMultiple' : 'calculateSingle').click();
+});
+})();

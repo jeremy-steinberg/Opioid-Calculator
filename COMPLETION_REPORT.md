@@ -1,5 +1,7 @@
 # Completion report: Opioid conversion calculator
 
+> **Update, 24 December 2026:** version 1.1 is live and these files match the site. The known issues and next steps below are done. Doses and conversions did not change. The rest of this report describes the calculator as it was on 11 December 2026.
+
 **Last updated:** 11 December 2026
 **Calculator:** Opioid conversion calculator, shortcode `[opioid_calculator]`, server folder `opioid-calculator` (built-in calculator in the Medical Calculators plugin v2.0)
 

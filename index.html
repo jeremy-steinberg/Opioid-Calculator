@@ -1,43 +1,34 @@
-<!DOCTYPE html>
-<html lang="en-NZ">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Opioid Conversion Calculator</title>
-  <link rel="stylesheet" href="styles.css">
-  <script src="script.js" defer></script>
-</head>
-<body>
-<main class="calculatorWrapper">
-  <h1>Opioid conversion calculator</h1>
+<!-- version: 1.1 -->
+<div class="opioid-root alignwide">
+  <h2 class="opioid-title">Opioid conversion calculator</h2>
   <p>Compare approximate daily opioid exposure, with or without a reduction for incomplete cross-tolerance when switching opioids. The result is a starting point for clinical judgement, not a prescription.</p>
   <label for="modeSelection">Calculator mode</label>
-  <select id="modeSelection">
+  <select autocomplete="off" id="modeSelection">
     <option value="single">Single opioid comparison</option>
     <option value="multiple">Multiple opioids — total daily MME</option>
   </select>
   <section class="calculator" id="singleOpioid">
     <div class="comparison">
-      <label>Compare from<select id="fromOpioid"></select></label>
-      <label><span id="fromDoseLabel"></span><input type="number" min="0" step="any" id="fromDose" required></label>
-      <label>Compare with<select id="toOpioid"></select></label>
-      <button id="calculateSingle">Calculate</button>
+      <label>Compare from<select autocomplete="off" id="fromOpioid"></select></label>
+      <label><span id="fromDoseLabel"></span><input type="number" inputmode="decimal" autocomplete="off" min="0" step="any" id="fromDose" required></label>
+      <label>Compare with<select autocomplete="off" id="toOpioid"></select></label>
+      <button type="button" id="calculateSingle">Calculate</button>
     </div>
     <fieldset class="crossTolerance">
       <legend>Cross-tolerance</legend>
-      <label class="choice"><input type="radio" name="crossToleranceMode" value="none" checked> Without cross-tolerance adjustment (equianalgesic estimate only)</label>
-      <label class="choice"><input type="radio" name="crossToleranceMode" value="reduce"> With reduction for incomplete cross-tolerance (starting dose when switching)</label>
+      <label class="choice"><input type="radio" autocomplete="off" name="crossToleranceMode" value="none" checked> Without cross-tolerance adjustment (equianalgesic estimate only)</label>
+      <label class="choice"><input type="radio" autocomplete="off" name="crossToleranceMode" value="reduce"> With reduction for incomplete cross-tolerance (starting dose when switching)</label>
       <div id="reductionOptions" class="hidden">
         <div class="reductionInputs">
           <label>Dose reduction
-            <select id="reduction">
+            <select autocomplete="off" id="reduction">
               <option value="25">25% (usual minimum)</option>
               <option value="30">30%</option>
               <option value="50">50% (more conservative)</option>
               <option value="custom">Other</option>
             </select>
           </label>
-          <label id="customReductionLabel" class="hidden">Reduction (%)<input type="number" min="0" max="90" step="any" id="customReduction"></label>
+          <label id="customReductionLabel" class="hidden">Reduction (%)<input type="number" inputmode="decimal" autocomplete="off" min="0" max="90" step="any" id="customReduction"></label>
         </div>
         <details class="guidance">
           <summary>Choosing the reduction</summary>
@@ -56,13 +47,13 @@
     <template id="opioidRow">
       <div class="opioidInput">
         <label>Opioid<select class="opioidType"></select></label>
-        <label><span class="doseLabel"></span><input type="number" min="0" step="any" class="opioidDose" required></label>
-        <button class="removeOpioid">Remove</button>
+        <label><span class="doseLabel"></span><input type="number" inputmode="decimal" autocomplete="off" min="0" step="any" class="opioidDose" required></label>
+        <button type="button" class="removeOpioid">Remove</button>
       </div>
     </template>
     <div class="actions">
-      <button id="addOpioid">Add another opioid</button>
-      <button id="calculateMultiple">Calculate total MME</button>
+      <button type="button" id="addOpioid">Add another opioid</button>
+      <button type="button" id="calculateMultiple">Calculate total MME</button>
     </div>
     <p id="totalMME" role="status"></p>
   </section>
@@ -81,6 +72,5 @@
       <li>VA/DoD. <a href="https://www.healthquality.va.gov/guidelines/Pain/cot/VADODOpioidsCPG.pdf">Use of opioids in the management of chronic pain</a> (2022).</li>
     </ul>
   </details>
-</main>
-</body>
-</html>
+  <p class="opioid-version">Version 1.1, December 2026.</p>
+</div>
