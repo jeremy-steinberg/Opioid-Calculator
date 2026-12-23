@@ -120,11 +120,16 @@ function showMethadone(ome) {
   const basis = `${format.format(ome)} mg oral morphine equivalent per day`;
   const steady = 'Methadone takes five to seven days to reach steady state, so review daily, do not increase the dose within a week, and never use methadone for breakthrough pain.';
   const who = 'The conversion should be managed by a prescriber experienced with methadone, who is aware of its drug interactions and the risk of QT prolongation.';
+  // Jeremy asked for the limits of the method to be stated on the result itself,
+  // not only in the sources. The step at a band edge is the standard criticism of
+  // these tables (J Community Hosp Intern Med Perspect. 2012;2(4):19541).
+  const issues = 'Sources disagree and there is no agreed table: bpac\u2019s later opioids article (BPJ 49, 2012) uses 3:1 and 5:1 at lower doses, and the 2025 MASCC and ASCO guideline reached no consensus on any methadone ratio. The bands also step sharply at their edges, so 90 mg of morphine gives 22.5 mg here while 100 mg gives 12.5 mg. Near an edge the calculator takes the more cautious side, so start low and titrate up rather than trusting the figure.';
 
   if (ome < 30) {
     showSingle(
       [`At ${basis}, treat as opioid naive: methadone 2.5 mg twice daily, or 5 mg once daily. For a frail older patient, start at 1 mg once daily.`],
       ['Dose bands and starting doses from bpac BPJ 18 (December 2008), Table 2.', 'note'],
+      [issues, 'note'],
       [steady, 'note'],
       [who, 'warning']
     );
@@ -141,6 +146,7 @@ function showMethadone(ome) {
     + (calculated > METHADONE_CAP ? ` That exceeds the ${METHADONE_CAP} mg/day maximum bpac recommends for starting methadone outside hospital, so the figure shown is capped. Converting at this dose may be safer as an inpatient.` : ''), 'note']);
   lines.push(['The ratio rises with the daily morphine dose: 4:1 up to 90 mg, 8:1 from 90 to 300 mg, and 12:1 above 300 mg (bpac BPJ 18, December 2008, Table 2). It already allows for incomplete cross-tolerance, so do not reduce it further.', 'note']);
   lines.push([`Published methods disagree at this dose, giving ${format.format(low)} to ${format.format(high)} mg/day before any cap, so treat the figure as a starting point and titrate to effect.`, 'note']);
+  lines.push([issues, 'note']);
   lines.push([steady, 'note']);
   lines.push([who, 'warning']);
   showSingle(...lines);
