@@ -7,9 +7,15 @@ const medicines = {
   fentanyl: { name: 'Fentanyl transdermal patch', factor: 2.4, patch: true },
   methadone: { name: 'Methadone', factor: 4.7 },
   oxycodone: { name: 'Oxycodone', factor: 1.5 },
-  tapentadol: { name: 'Tapentadol (oral)', factor: 0.4 },
-  tramadol: { name: 'Tramadol', factor: 0.2 }
+  tapentadol: { name: 'Tapentadol (oral)', factor: 1 / 3, toFactor: 0.4 },
+  tramadol: { name: 'Tramadol', factor: 0.1, toFactor: 0.2 }
 };
+
+// The MASCC-ASCO-AAHPM-HPNA-NICSO guideline (2025) agreed oral tramadol to oral morphine at
+// 10:1 and oral tapentadol to oral morphine at 3:1, but agreed no ratio the other way, and it
+// warns that conversions are not symmetrical. So toFactor keeps the earlier figure for a drug
+// used as the target, until Jeremy decides whether to use the new ratios in both directions.
+const targetFactor = medicine => medicine.toFactor ?? medicine.factor;
 
 // Methadone is not a fixed ratio: the morphine to methadone ratio rises with the daily
 // morphine dose. Bands and the 30 mg/day outpatient cap are bpac BPJ 18 (December 2008),
@@ -123,7 +129,7 @@ function showMethadone(ome) {
   // Jeremy asked for the limits of the method to be stated on the result itself,
   // not only in the sources. The step at a band edge is the standard criticism of
   // these tables (J Community Hosp Intern Med Perspect. 2012;2(4):19541).
-  const issues = 'Sources disagree and there is no agreed table: bpac\u2019s later opioids article (BPJ 49, 2012) uses 3:1 and 5:1 at lower doses, and the 2025 MASCC and ASCO guideline reached no consensus on any methadone ratio. The bands also step sharply at their edges, so 90 mg of morphine gives 22.5 mg here while 100 mg gives 12.5 mg. Near an edge the calculator takes the more cautious side, so start low and titrate up rather than trusting the figure.';
+  const issues = 'Sources disagree and there is no agreed table: bpac\u2019s later opioids article (BPJ 49, 2012) uses 3:1 and 5:1 at lower doses, and the 2025 MASCC and ASCO guideline reached no consensus on any methadone ratio. The bands also step sharply at their edges, so 90 mg of morphine gives 22.5 mg here while 100 mg gives 12.5 mg. At exactly 90 or 300 mg the calculator uses the lower ratio, and so the higher dose, as bpac\u2019s own worked example does at 90 mg. Near an edge, start at the low end of what the methods give and titrate up rather than trusting the figure.';
 
   if (ome < 30) {
     showSingle(
@@ -164,7 +170,7 @@ byId('calculateSingle').addEventListener('click', () => {
   }
   const target = medicines[to.value];
   const ome = dose * medicines[from.value].factor;
-  const estimate = ome / target.factor;
+  const estimate = ome / targetFactor(target);
   if (!validDose(estimate)) {
     showSingle(['Dose outside the calculable range.']);
     return;
