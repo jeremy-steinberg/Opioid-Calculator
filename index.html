@@ -1,4 +1,4 @@
-<!-- version: 1.1 -->
+<!-- version: 1.2 -->
 <div class="opioid-root alignwide">
   <h2 class="opioid-title">Opioid conversion calculator</h2>
   <p>Compare approximate daily opioid exposure, with or without a reduction for incomplete cross-tolerance when switching opioids. The result is a starting point for clinical judgement, not a prescription.</p>
@@ -35,7 +35,7 @@
           <p>Tolerance to one opioid does not fully carry over to another, so the new opioid is usually started below the calculated equianalgesic dose. The usual reduction is 25–50%; some sources cite 25–30% or about 30%.</p>
           <p><strong>Consider a larger reduction (about 50%)</strong> with older age, renal or hepatic impairment, baseline sedation or delirium, recent rapid dose escalation, or when switching because of adverse effects or a change of route rather than uncontrolled pain. A 50% reduction has been suggested for opioid-induced neurotoxicity.</p>
           <p><strong>A smaller reduction may suit</strong> severe uncontrolled pain in a patient at steady state, without baseline sedation, who can be monitored closely (for example as an inpatient). One source suggests no reduction may be needed for uncontrolled pain.</p>
-          <p><strong>Methadone:</strong> a fixed percentage reduction does not apply. The conversion ratio is nonlinear and rises with the morphine-equivalent dose; reductions of up to 90% have been cited. Seek specialist advice.</p>
+          <p><strong>Methadone:</strong> a percentage reduction does not apply, and the calculator does not use one. Converting to methadone uses dose bands instead, which already allow for incomplete cross-tolerance.</p>
           <p>Whatever the reduction, provide breakthrough analgesia, monitor closely and titrate frequently after the switch.</p>
         </details>
       </div>
@@ -61,6 +61,7 @@
     <summary>Conversion factors and sources</summary>
     <p>For oral opioids, multiply the total mg taken in 24 hours by the factor to estimate mg of oral morphine equivalent per day. Oral dihydrocodeine uses 0.1 (<a href="https://www.sps.nhs.uk/articles/estimating-dose-equivalence-from-oral-morphine-to-other-opioids/">NHS Specialist Pharmacy Service</a>). Oral tapentadol uses 0.4 (<a href="https://www.cdc.gov/mmwr/volumes/71/rr/rr7103a1.htm">CDC, 2022</a>).</p>
     <p>For Norspan, multiply the patch delivery rate in micrograms/hour by 2. The <a href="https://www.hospicewaikato.org.nz/file/aotearoa-specialist-adult-palliative-care-guidelines-2023?open=true">Aotearoa Specialist Adult Palliative Care Guidelines</a> estimate that a 5 micrograms/hour patch corresponds to about 10 mg of oral morphine in 24 hours. This factor applies only to transdermal buprenorphine.</p>
+    <p>Converting <strong>to methadone</strong> does not use a fixed factor. The morphine to methadone ratio rises with the daily morphine dose, so the calculator uses the dose bands and the 30 mg/day outpatient starting maximum in <a href="https://bpac.org.nz/BPJ/2008/December/methadone.aspx">bpac BPJ 18 (December 2008), Table 2</a>: 4:1 for 30 to 90 mg, 8:1 for 90 to 300 mg, and 12:1 above 300 mg. Below 30 mg/day the patient is treated as opioid naive. The quoted range of other methods comes from <a href="https://doi.org/10.3402/jchimp.v2i4.19541">a review of six published conversion methods</a> (Ripamonti 1998, Mercadante, and Ayonrinde and Bridge 2000). bpac's later opioids article (BPJ 49, 2012) uses less cautious ratios at lower doses; this calculator follows the methadone-specific 2008 article. The <a href="https://doi.org/10.1007/s00520-025-09286-z">MASCC-ASCO-AAHPM-HPNA-NICSO guideline (2025)</a> reached no consensus on a methadone ratio and recommends that an experienced prescriber manage the conversion. Converting <strong>from</strong> methadone uses a single factor of 4.7 and is unreliable, because these ratios do not reverse.</p>
     <p>Equianalgesic tables rest on limited data and vary between sources. Incomplete cross-tolerance is widely accepted clinically, but its frequency and size are poorly quantified; the evidence for opioid rotation is mostly uncontrolled studies, audits and case reports. Sources for the cross-tolerance guidance:</p>
     <ul>
       <li>Swan A, Bruera E. <a href="https://onlinelibrary.wiley.com/doi/10.1002/9781119701170.ch38">Cancer pain management</a>, chapter 38.</li>
@@ -72,5 +73,5 @@
       <li>VA/DoD. <a href="https://www.healthquality.va.gov/guidelines/Pain/cot/VADODOpioidsCPG.pdf">Use of opioids in the management of chronic pain</a> (2022).</li>
     </ul>
   </details>
-  <p class="opioid-version">Version 1.1, December 2026.</p>
+  <p class="opioid-version">Version 1.2, December 2026.</p>
 </div>

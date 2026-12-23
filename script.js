@@ -11,6 +11,28 @@ const medicines = {
   tramadol: { name: 'Tramadol', factor: 0.2 }
 };
 
+// Methadone is not a fixed ratio: the morphine to methadone ratio rises with the daily
+// morphine dose. Bands and the 30 mg/day outpatient cap are bpac BPJ 18 (December 2008),
+// Table 2. Below 30 mg oral morphine equivalent a patient is treated as opioid naive.
+const METHADONE_CAP = 30;
+
+function methadoneRatio(ome) {
+  return ome <= 90 ? 4 : ome <= 300 ? 8 : 12;
+}
+
+// Range across other published dose-banded methods, for context only:
+// Ripamonti 1998, Mercadante, and Ayonrinde and Bridge 2000, as summarised in
+// J Community Hosp Intern Med Perspect. 2012;2(4):19541.
+function methadoneRange(ome) {
+  const ratios = [
+    ome <= 90 ? 4 : ome <= 300 ? 6 : 8,
+    ome <= 90 ? 4 : ome <= 300 ? 8 : 12,
+    ome <= 100 ? 3 : ome <= 300 ? 5 : ome <= 600 ? 10 : ome <= 800 ? 12 : ome <= 1000 ? 15 : 20
+  ];
+  const doses = ratios.map(ratio => ome / ratio);
+  return [Math.min(...doses), Math.max(...doses)];
+}
+
 function unit(medicine) {
   return medicine.patch ? 'micrograms/hour' : 'mg/day';
 }
@@ -94,6 +116,36 @@ function showSingle(...lines) {
   }));
 }
 
+function showMethadone(ome) {
+  const basis = `${format.format(ome)} mg oral morphine equivalent per day`;
+  const steady = 'Methadone takes five to seven days to reach steady state, so review daily, do not increase the dose within a week, and never use methadone for breakthrough pain.';
+  const who = 'The conversion should be managed by a prescriber experienced with methadone, who is aware of its drug interactions and the risk of QT prolongation.';
+
+  if (ome < 30) {
+    showSingle(
+      [`At ${basis}, treat as opioid naive: methadone 2.5 mg twice daily, or 5 mg once daily. For a frail older patient, start at 1 mg once daily.`],
+      ['Dose bands and starting doses from bpac BPJ 18 (December 2008), Table 2.', 'note'],
+      [steady, 'note'],
+      [who, 'warning']
+    );
+    return;
+  }
+
+  const ratio = methadoneRatio(ome);
+  const calculated = ome / ratio;
+  const start = Math.min(calculated, METHADONE_CAP);
+  const [low, high] = methadoneRange(ome);
+  const lines = [[`Suggested starting dose: methadone ${format.format(start)} mg/day, in two or three divided doses.`]];
+
+  lines.push([`Based on ${basis} at ${ratio === 8 ? 'an' : 'a'} ${ratio}:1 ratio, which gives ${format.format(calculated)} mg/day.`
+    + (calculated > METHADONE_CAP ? ` That exceeds the ${METHADONE_CAP} mg/day maximum bpac recommends for starting methadone outside hospital, so the figure shown is capped. Converting at this dose may be safer as an inpatient.` : ''), 'note']);
+  lines.push(['The ratio rises with the daily morphine dose: 4:1 up to 90 mg, 8:1 from 90 to 300 mg, and 12:1 above 300 mg (bpac BPJ 18, December 2008, Table 2). It already allows for incomplete cross-tolerance, so do not reduce it further.', 'note']);
+  lines.push([`Published methods disagree at this dose, giving ${format.format(low)} to ${format.format(high)} mg/day before any cap, so treat the figure as a starting point and titrate to effect.`, 'note']);
+  lines.push([steady, 'note']);
+  lines.push([who, 'warning']);
+  showSingle(...lines);
+}
+
 byId('calculateSingle').addEventListener('click', () => {
   const dose = fromDose.valueAsNumber;
   if (!validDose(dose)) {
@@ -105,25 +157,23 @@ byId('calculateSingle').addEventListener('click', () => {
     return;
   }
   const target = medicines[to.value];
-  const estimate = dose * medicines[from.value].factor / target.factor;
+  const ome = dose * medicines[from.value].factor;
+  const estimate = ome / target.factor;
   if (!validDose(estimate)) {
     showSingle(['Dose outside the calculable range.']);
     return;
   }
   const equivalent = `${target.name}, ${format.format(estimate)} ${unit(target)}`;
 
+  if (to.value === 'methadone') {
+    showMethadone(ome);
+    return;
+  }
+
   if (crossToleranceMode() === 'none') {
     showSingle(
       [`Approximate equianalgesic equivalent: ${equivalent}.`],
       ['No allowance has been made for incomplete cross-tolerance. When switching opioids, the starting dose is usually 25–50% lower than this.', 'note']
-    );
-    return;
-  }
-
-  if (to.value === 'methadone') {
-    showSingle(
-      [`Approximate equianalgesic equivalent: ${equivalent}.`],
-      ['No reduced starting dose is calculated for methadone. Its conversion ratio is nonlinear and rises with the morphine-equivalent dose, so a fixed percentage reduction does not apply (reductions of up to 90% have been cited). Seek specialist advice.', 'warning']
     );
     return;
   }

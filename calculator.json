@@ -1,7 +1,7 @@
 {
   "name": "Opioid conversion",
   "shortcode": "opioid_calculator",
-  "version": "1.1",
+  "version": "1.2",
   "jquery": false,
   "styles": ["styles.css"],
   "scripts": ["script.js"]
